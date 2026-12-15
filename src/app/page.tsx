@@ -1,101 +1,81 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useMemo } from "react";
+import { Plus } from "lucide-react";
+import { useExpenses } from "@/context/ExpenseContext";
+import { useExpenseModal } from "@/context/ExpenseModalContext";
+import { dashboardStats, monthlyTotals, sortExpenses } from "@/lib/analytics";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { SummaryCards } from "@/components/dashboard/SummaryCards";
+import { MonthlyChart } from "@/components/dashboard/MonthlyChart";
+import { CategoryBreakdown } from "@/components/dashboard/CategoryBreakdown";
+import { RecentExpenses } from "@/components/dashboard/RecentExpenses";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadError } from "@/components/ui/LoadError";
+import { Skeleton } from "@/components/ui/Skeleton";
+
+export default function DashboardPage() {
+  const { expenses, status } = useExpenses();
+  const { openAdd } = useExpenseModal();
+
+  const now = new Date();
+  const monthLabel = now.toLocaleDateString("en-US", { month: "long" });
+  const stats = useMemo(() => dashboardStats(expenses), [expenses]);
+  const monthly = useMemo(() => monthlyTotals(expenses, 6), [expenses]);
+  const recent = useMemo(() => sortExpenses(expenses, "date-desc").slice(0, 6), [expenses]);
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <>
+      <PageHeader
+        title="Dashboard"
+        subtitle={now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+        actions={
+          status === "ready" &&
+          expenses.length > 0 && (
+            <button onClick={openAdd} className="btn-primary hidden sm:inline-flex lg:hidden">
+              <Plus className="h-4 w-4" aria-hidden /> Add expense
+            </button>
+          )
+        }
+      />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {status === "loading" && <DashboardSkeleton />}
+      {status === "error" && <LoadError />}
+      {status === "ready" && expenses.length === 0 && <EmptyState />}
+      {status === "ready" && expenses.length > 0 && (
+        <div className="space-y-6">
+          <SummaryCards stats={stats} monthLabel={monthLabel} />
+          <div className="grid gap-6 lg:grid-cols-5">
+            <div className="lg:col-span-3">
+              <MonthlyChart data={monthly} />
+            </div>
+            <div className="lg:col-span-2">
+              <CategoryBreakdown expenses={expenses} />
+            </div>
+          </div>
+          <RecentExpenses expenses={recent} />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      )}
+    </>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="card space-y-3 p-5">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-3 w-40" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Skeleton className="h-80 lg:col-span-3" />
+        <Skeleton className="h-80 lg:col-span-2" />
+      </div>
     </div>
   );
 }

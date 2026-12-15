@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ledgerly: Expense Tracker
 
-## Getting Started
+A personal expense tracker built with **Next.js 14 (App Router)**, **TypeScript** and **Tailwind CSS**. Data is saved to `localStorage`, so nothing leaves your browser.
 
-First, run the development server:
+## Features
+- **Add, edit and delete expenses** with date, amount, category and description. Deleting can be undone.
+- **Form validation:** amount required, greater than 0, at most 2 decimals, at most $1M; date required, not in the future, 2000 or later; category required; description 2–100 characters.
+- **Dashboard:** total spending, this month compared with last month, daily average, top category, a monthly bar chart (hover for details, or switch to a table), a category breakdown (this month / 6 months / all time) and recent expenses.
+- **Expense list:** search, multi-select category filter, date presets (this month, last month, last 30 days, this year) or a custom range, sorting, a running total and "show more" paging.
+- **CSV export** of the list as currently filtered (opens correctly in Excel and is protected against formula injection).
+- **Sample data loader** so you can try the app straight away. **Clear all** can also be undone.
+- Responsive layout (sidebar on desktop, bottom nav on mobile), loading skeletons, toasts, and an error screen if saved data is corrupted.
 
+## Run it
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
+Production build: `npm run build && npm start`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project layout
+```
+src/
+  app/            layout, providers, Dashboard (/) and Expenses (/expenses) pages
+  components/     dashboard/, expenses/, layout/, ui/
+  context/        ExpenseContext (state + persistence), ToastContext, ExpenseModalContext
+  hooks/          useExpenseFilters
+  lib/            analytics, csv, dates, format, storage, validation, sampleData, categories
+  types/          Expense types
+```
+Amounts are stored as integer cents and dates as local `YYYY-MM-DD` strings, which avoids rounding and timezone errors.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy to GitHub Pages
+The app builds to static files (`output: "export"`), so it runs on GitHub Pages with no server.
+1. Push to the `main` branch of a GitHub repository.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. The `Deploy to GitHub Pages` workflow builds and publishes the site to `https://<username>.github.io/<repo>/`.
