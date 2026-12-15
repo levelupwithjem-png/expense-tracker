@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { useExpenses } from "@/context/ExpenseContext";
 import { useExpenseModal } from "@/context/ExpenseModalContext";
 import { dashboardStats, monthlyTotals, sortExpenses } from "@/lib/analytics";
+import { downloadCSV, expensesToCSV } from "@/lib/csv";
+import { todayISO } from "@/lib/dates";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SummaryCards } from "@/components/dashboard/SummaryCards";
 import { MonthlyChart } from "@/components/dashboard/MonthlyChart";
@@ -24,6 +26,10 @@ export default function DashboardPage() {
   const monthly = useMemo(() => monthlyTotals(expenses, 6), [expenses]);
   const recent = useMemo(() => sortExpenses(expenses, "date-desc").slice(0, 6), [expenses]);
 
+  const handleExport = () => {
+    downloadCSV(expensesToCSV(sortExpenses(expenses, "date-desc")), `expenses-${todayISO()}.csv`);
+  };
+
   return (
     <>
       <PageHeader
@@ -32,9 +38,14 @@ export default function DashboardPage() {
         actions={
           status === "ready" &&
           expenses.length > 0 && (
-            <button onClick={openAdd} className="btn-primary hidden sm:inline-flex lg:hidden">
-              <Plus className="h-4 w-4" aria-hidden /> Add expense
-            </button>
+            <>
+              <button onClick={handleExport} className="btn-secondary">
+                <Download className="h-4 w-4" aria-hidden /> Export Data
+              </button>
+              <button onClick={openAdd} className="btn-primary hidden sm:inline-flex lg:hidden">
+                <Plus className="h-4 w-4" aria-hidden /> Add expense
+              </button>
+            </>
           )
         }
       />
